@@ -1,0 +1,16 @@
+{
+  "id": "benchcreator",
+  "weight": 5000,
+  "supportedversions": [
+    2026003
+  ],
+  "javaplugin": "net.mcreatorplugins.blockbenchembed.Launcher",
+  "info": {
+    "name": "BenchCreator",
+    "version": "1.20263.0",
+    "description": "The Blockbench 3D editor inside MCreator: a tab in the Resources section, works offline, saves projects and models to the blockbench_projects folder of your workspace.",
+    "author": "4_Ilectrone_2 and Claude",
+    "credits": "Based on Blockbench by JannisX11 and contributors (https://www.blockbench.net, GPL-3.0-or-later). Not affiliated with or endorsed by the Blockbench project or Pylo (MCreator).",
+    "license": "GPL-3.0-or-later"
+  }
+}

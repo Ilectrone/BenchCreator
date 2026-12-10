@@ -1,0 +1,1254 @@
+diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/index.html kit/blockbench-src/index.html
+--- upstream/index.html	2026-12-10 17:26:46.506845712 +0300
++++ kit/blockbench-src/index.html	2026-12-08 12:27:21.409423351 +0300
+@@ -1,225 +1,222 @@
+-<!DOCTYPE html>
+-<html lang="en">
+-<head>
+-	<title>Blockbench</title>
+-	<meta charset="utf-8" />
+-	<meta name="viewport" content="width=device-width, initial-scale=1">
+-	<meta name="theme-color" content="#121418">
+-	<meta name="color-scheme" content="dark">
+-	<meta name="robots" content="noindex">
+-	<link rel="manifest" href="manifest.webmanifest">
+-	<link rel="shortcut icon" href="favicon.png" type="image/x-icon" />
+-	<link rel="apple-touch-icon" href="icon_full.png">
+-	<link rel="stylesheet" href="css/w3.css">
+-	<link rel="stylesheet" href="css/jquery-ui.min.css">
+-	<link rel="stylesheet" href="css/fontawesome.css">
+-	<link rel="stylesheet" href="css/spectrum.css">
+-	<link rel="stylesheet" href="css/prism.css">
+-	<link rel="stylesheet" href="css/setup.css" id="setup_stylesheet">
+-	<link rel="stylesheet" href="css/general.css">
+-	<link rel="stylesheet" href="css/window.css">
+-	<link rel="stylesheet" href="css/start_screen.css">
+-	<link rel="stylesheet" href="css/panels.css">
+-	<link rel="stylesheet" href="css/dialogs.css">
+-	<style type="text/css" id="theme_css"></style>
+-	<style type="text/css" id="theme_thumbnail_css"></style>
+-</head>
+-<body spellcheck="false" class="maximized">
+-	<script>
+-		if (typeof module === 'object') {window.module = module; module = undefined;}//jQuery Fix
+-		
+-		if (localStorage.getItem('theme')) {
+-			try {
+-				stored_theme = JSON.parse(localStorage.getItem('theme'));
+-				let dark_color = stored_theme.colors.dark;
+-				if (dark_color) {
+-					document.getElementById('theme_css').textContent = `@layer theme {body {--color-dark: ${dark_color};}};`
+-				}
+-			} catch (err) {}
+-		}
+-		window.ErrorLog = [];
+-		window.onerror = (message, file, line) => {
+-			if (message.includes('ResizeObserver loop completed with undelivered notifications')) return;
+-			window.ErrorLog.push({message, file, line})
+-			if (typeof Blockbench != 'undefined' && Blockbench.setup_successful) return;
+-
+-			let error_element = document.querySelector('#loading_error_detail');
+-			if (error_element && !error_element.innerText) {
+-				error_element.innerText = `${message}\nIn .${file.split(location.origin).join('')}:${line}`
+-			}
+-			let version = document.querySelector('#loading_error_version');
+-			if (version && window.Blockbench) {
+-				version.innerText = Blockbench.version;
+-			}
+-		}
+-		window.factoryResetAndReload = function() {
+-			let lang_key = 'menu.help.developer.reset_storage.confirm';
+-			let result = window.confirm((window.tl && tl(lang_key) != lang_key) ? tl(lang_key) : 'Are you sure you want to reset Blockbench to factory settings? This will delete all custom settings, keybindings and installed plugins.');
+-			if (result) {
+-				localStorage.clear();
+-				if ('Blockbench' in window) Blockbench.addFlag('no_localstorage_saving');
+-				console.log('Cleared Local Storage');
+-				window.location.reload(true);
+-			}
+-		}
+-	</script>
+-	<div id="loading_error_message" style="display: none;">
+-		<div>An error occurred while loading Blockbench</div>
+-		<div id="loading_error_detail" style="color: var(--color-subtle_text);"></div>
+-		<button onclick="window.Blockbench ? window.Blockbench.reload() : window.location.reload(true)" class="large" style="margin-right: auto; margin-left: auto;">Reload</button>
+-		<button onclick="factoryResetAndReload()" class="large" style="margin-right: auto; margin-left: auto;">Factory Reset</button>
+-		<button onclick="window.close()" class="large" style="margin-right: auto; margin-left: auto;">Quit</button>
+-		<div id="loading_error_version" style="color: var(--color-subtle_text);"></div>
+-	</div>
+-	<script type="module" src="dist/bundle.js"></script>
+-
+-	<div style="display: none;"></div>
+-
+-	<div id="dialog_wrapper"></div>
+-
+-	<header>
+-		<ul id="mac_window_menu" hidden></ul>
+-		<div id="corner_logo" class="app-drag-region">
+-			<img class="blockbench_logo" src="assets/logo_text_white.svg" alt="Blockbench" />
+-		</div>
+-		<ul id="menu_bar" class="scroll_horizontal"></ul>
+-		<div id="title_bar_home_button" class="tool hidden" onclick="Interface.tab_bar.openNewTab()"><i class="material-icons icon">home</i></div>
+-		<div class="app-drag-region" id="header_free_bar"></div>
+-		<div id="update_menu"></div>
+-		<div id="settings_profiles_header_menu" class="hidden tool">
+-			<i class="material-icons icon">manage_accounts</i>
+-		</div>
+-		<ul id="windows_window_menu" hidden>
+-			<li id="window_controls_button_minimize">
+-				<svg width="18" height="18" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M14 8v1H3V8h11z"/></svg>
+-			</li>
+-			<li id="window_controls_button_maximize">
+-				<svg class="restore" width="18" height="18" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M3 5v9h9V5H3zm8 8H4V6h7v7z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M5 5h1V4h7v7h-1v1h2V3H5v2z"/></svg>
+-				<svg class="maximize" width="18" height="18" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M3 3v10h10V3H3zm9 9H4V4h8v8z"/></svg>
+-			</li>
+-			<li class="wwm_r" id="window_controls_button_close">
+-				<svg width="18" height="18" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.116 8l-4.558 4.558.884.884L8 8.884l4.558 4.558.884-.884L8.884 8l4.558-4.558-.884-.884L8 7.116 3.442 2.558l-.884.884L7.116 8z"/></svg>
+-			</li>
+-		</ul>
+-		<button id="web_download_button" hidden><a href="https://blockbench.net/downloads">
+-			<i class="material-icons icon">install_desktop</i>
+-			<span class="tl">web.download_app</span>
+-		</a></button>
+-	</header>
+-	
+-
+-	<div id="page_wrapper" class="invisible start_screen">
+-
+-		<div id="blackout" class="darken"></div>
+-
+-		<div id="tab_bar" :class="{drag_mode: drag_target_index !== null}">
+-			<div id="tab_bar_list" @wheel="mousewheelBar($event)" ref="tab_bar_list">
+-				<div
+-					class="project_tab"
+-					v-for="(project, index) in tabs" :key="project.uuid"
+-					:class="{
+-						selected: project.selected,
+-						new_tab: project.is_new_tab,
+-						dragging: index == drag_target_index,
+-						move_back:  (drag_position_index !== null && index > drag_target_index && drag_position_index >= index),
+-						move_forth: (drag_position_index !== null && index < drag_target_index && drag_position_index <= index)
+-					}"
+-					:title="project.name || project.geometry_name || ''"
+-					@dblclick="project.openSettings()"
+-					@contextmenu="project.showContextMenu($event)"
+-					@mousedown="mouseDown(project, $event)"
+-					@mouseup="mouseUp(project, $event)"
+-					@mouseenter="mouseEnter(project, $event)"
+-					@mouseleave="mouseLeave(project, $event)"
+-				>
+-					<dynamic-icon :icon="project.format ? project.format.icon : 'home'"></dynamic-icon>
+-					<label class="project_tab_session_badge" v-if="project.EditSession"><i class="material-icons">group</i>{{ project.EditSession.client_count }}</label>
+-					<label>{{ project.getDisplayName(false) }}<span v-if="project.getFileExtension?.()">.{{ project.getFileExtension() }}</span></label>
+-					<div class="project_tab_close_button" :class="{unsaved: !project.saved}" :title="close_tab_label" @click="project.close()">
+-						<i class="material-icons close_icon">clear</i>
+-						<i class="material-icons unsaved_icon" v-if="!project.saved">fiber_manual_record</i>
+-					</div>
+-				</div>
+-				<div id="new_tab_button" v-if="!new_tab.visible" @click="openNewTab()" :title="new_tab.name">
+-					<i class="material-icons">add</i>
+-				</div>
+-			</div>
+-			<div id="search_tab_button" v-if="projects.length > 1" @click="tabOverview()" :title="search_tabs_label">
+-				<i class="material-icons">view_module</i>
+-			</div>
+-		</div>
+-
+-		<dialog id="action_selector"></dialog>
+-
+-		<div id="start_screen"></div>
+-
+-		<div id="work_screen" hidden>
+-
+-			<div id="main_toolbar">
+-				<div class="toolbar_wrapper narrow tools"></div>
+-
+-				<div class="toolbar_wrapper narrow tool_options"></div>
+-				<ul id="mode_selector" v-if="showModes()">
+-					<li
+-						v-for="mode in options"
+-						v-if="Condition(mode.condition)"
+-						v-bind:class="{selected: mode.selected}"
+-						v-on:mousedown="mode.select()"
+-					>
+-						<dynamic-icon :icon="mode.icon"></dynamic-icon>
+-						{{ mode.name }}
+-					</li>
+-				</ul>
+-			</div>
+-			
+-			<div id="left_bar" class="sidebar"></div>
+-
+-			<div id="right_bar" class="sidebar"></div>
+-
+-			<div id="center">
+-				<ul id="toast_notification_list"></ul>
+-
+-				<div id="top_slot"></div>
+-				<div id="preview">
+-					<div class="clamped_reference_images"></div>
+-				</div>
+-				<div id="bottom_slot"></div>
+-
+-				<div id="mobile_panel_overlay" hidden></div>
+-			</div>
+-			<div id="status_bar"></div>
+-
+-			<div id="panel_selector_bar"></div>
+-
+-		</div>
+-	
+-	</div>
+-
+-	<script type="module">
+-		let browser_check_passed = false;
+-		// Browser compatibility check
+-		try {
+-			eval('[1].at(0)');
+-			let stylesheet = document.getElementById('setup_stylesheet');
+-			if (!stylesheet || !stylesheet.sheet?.cssRules?.length) {
+-				throw 'Stylesheet not loaded';
+-			}
+-			browser_check_passed = true;
+-		} catch (err) {
+-			console.error(err);
+-			let error_element = document.querySelector('#loading_error_detail')
+-			error_element.innerHTML = `Incompatible browser version. Please update your web browser.`;
+-		}
+-		if (!window.Blockbench?.setup_successful || !browser_check_passed) {
+-			document.getElementById('loading_error_message').style.display = 'block'
+-			if (window.require) {
+-				require('@electron/remote').getCurrentWindow().webContents.openDevTools();
+-			} else if (window.openDevTools) {
+-				window.openDevTools();
+-			}
+-		} else {
+-			document.getElementById('loading_error_message').innerHTML = 'No loading errors...'
+-		}
+-	</script>
+-</body>
++<!DOCTYPE html>
++<html lang="en">
++<head>
++	<title>Blockbench</title>
++	<meta charset="utf-8" />
++	<meta name="viewport" content="width=device-width, initial-scale=1">
++	<meta name="theme-color" content="#121418">
++	<meta name="color-scheme" content="dark">
++	<meta name="robots" content="noindex">
++	<script src="lib/mcreator_network_guard.js"></script>
++	<script src="lib/mcreator_runtime.js"></script>
++	<link rel="shortcut icon" href="favicon.png" type="image/x-icon" />
++	<link rel="apple-touch-icon" href="icon_full.png">
++	<link rel="stylesheet" href="css/w3.css">
++	<link rel="stylesheet" href="css/jquery-ui.min.css">
++	<link rel="stylesheet" href="css/fontawesome.css">
++	<link rel="stylesheet" href="css/spectrum.css">
++	<link rel="stylesheet" href="css/prism.css">
++	<link rel="stylesheet" href="css/setup.css" id="setup_stylesheet">
++	<link rel="stylesheet" href="css/general.css">
++	<link rel="stylesheet" href="css/window.css">
++	<link rel="stylesheet" href="css/start_screen.css">
++	<link rel="stylesheet" href="css/panels.css">
++	<link rel="stylesheet" href="css/dialogs.css">
++	<style type="text/css" id="theme_css"></style>
++	<style type="text/css" id="theme_thumbnail_css"></style>
++</head>
++<body spellcheck="false" class="maximized">
++	<script>
++		if (typeof module === 'object') {window.module = module; module = undefined;}//jQuery Fix
++		
++		if (localStorage.getItem('theme')) {
++			try {
++				stored_theme = JSON.parse(localStorage.getItem('theme'));
++				let dark_color = stored_theme.colors.dark;
++				if (dark_color) {
++					document.getElementById('theme_css').textContent = `@layer theme {body {--color-dark: ${dark_color};}};`
++				}
++			} catch (err) {}
++		}
++		window.ErrorLog = [];
++		window.onerror = (message, file, line) => {
++			if (message.includes('ResizeObserver loop completed with undelivered notifications')) return;
++			window.ErrorLog.push({message, file, line})
++			if (typeof Blockbench != 'undefined' && Blockbench.setup_successful) return;
++
++			let error_element = document.querySelector('#loading_error_detail');
++			if (error_element && !error_element.innerText) {
++				error_element.innerText = `${message}\nIn .${file.split(location.origin).join('')}:${line}`
++			}
++			let version = document.querySelector('#loading_error_version');
++			if (version && window.Blockbench) {
++				version.innerText = Blockbench.version;
++			}
++		}
++		window.factoryResetAndReload = function() {
++			let lang_key = 'menu.help.developer.reset_storage.confirm';
++			let result = window.confirm((window.tl && tl(lang_key) != lang_key) ? tl(lang_key) : 'Are you sure you want to reset Blockbench to factory settings? This will delete all custom settings, keybindings and installed plugins.');
++			if (result) {
++				localStorage.clear();
++				if ('Blockbench' in window) Blockbench.addFlag('no_localstorage_saving');
++				console.log('Cleared Local Storage');
++				window.location.reload(true);
++			}
++		}
++	</script>
++	<div id="loading_error_message" style="display: none;">
++		<div>An error occurred while loading Blockbench</div>
++		<div id="loading_error_detail" style="color: var(--color-subtle_text);"></div>
++		<button onclick="window.Blockbench ? window.Blockbench.reload() : window.location.reload(true)" class="large" style="margin-right: auto; margin-left: auto;">Reload</button>
++		<button onclick="factoryResetAndReload()" class="large" style="margin-right: auto; margin-left: auto;">Factory Reset</button>
++		<button onclick="window.close()" class="large" style="margin-right: auto; margin-left: auto;">Quit</button>
++		<div id="loading_error_version" style="color: var(--color-subtle_text);"></div>
++	</div>
++	<script type="module" src="dist/bundle.js"></script>
++
++	<div style="display: none;"></div>
++
++	<div id="dialog_wrapper"></div>
++
++	<header>
++		<ul id="mac_window_menu" hidden></ul>
++		<div id="corner_logo" class="app-drag-region">
++			<img class="blockbench_logo" src="assets/logo_text_white.svg" alt="Blockbench" />
++		</div>
++		<ul id="menu_bar" class="scroll_horizontal"></ul>
++		<div id="title_bar_home_button" class="tool hidden" onclick="Interface.tab_bar.openNewTab()"><i class="material-icons icon">home</i></div>
++		<div class="app-drag-region" id="header_free_bar"></div>
++		<div id="update_menu"></div>
++		<div id="settings_profiles_header_menu" class="hidden tool">
++			<i class="material-icons icon">manage_accounts</i>
++		</div>
++		<ul id="windows_window_menu" hidden>
++			<li id="window_controls_button_minimize">
++				<svg width="18" height="18" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M14 8v1H3V8h11z"/></svg>
++			</li>
++			<li id="window_controls_button_maximize">
++				<svg class="restore" width="18" height="18" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M3 5v9h9V5H3zm8 8H4V6h7v7z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M5 5h1V4h7v7h-1v1h2V3H5v2z"/></svg>
++				<svg class="maximize" width="18" height="18" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M3 3v10h10V3H3zm9 9H4V4h8v8z"/></svg>
++			</li>
++			<li class="wwm_r" id="window_controls_button_close">
++				<svg width="18" height="18" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.116 8l-4.558 4.558.884.884L8 8.884l4.558 4.558.884-.884L8.884 8l4.558-4.558-.884-.884L8 7.116 3.442 2.558l-.884.884L7.116 8z"/></svg>
++			</li>
++		</ul>
++	</header>
++	
++
++	<div id="page_wrapper" class="invisible start_screen">
++
++		<div id="blackout" class="darken"></div>
++
++		<div id="tab_bar" :class="{drag_mode: drag_target_index !== null}">
++			<div id="tab_bar_list" @wheel="mousewheelBar($event)" ref="tab_bar_list">
++				<div
++					class="project_tab"
++					v-for="(project, index) in tabs" :key="project.uuid"
++					:class="{
++						selected: project.selected,
++						new_tab: project.is_new_tab,
++						dragging: index == drag_target_index,
++						move_back:  (drag_position_index !== null && index > drag_target_index && drag_position_index >= index),
++						move_forth: (drag_position_index !== null && index < drag_target_index && drag_position_index <= index)
++					}"
++					:title="project.name || project.geometry_name || ''"
++					@dblclick="project.openSettings()"
++					@contextmenu="project.showContextMenu($event)"
++					@mousedown="mouseDown(project, $event)"
++					@mouseup="mouseUp(project, $event)"
++					@mouseenter="mouseEnter(project, $event)"
++					@mouseleave="mouseLeave(project, $event)"
++				>
++					<dynamic-icon :icon="project.format ? project.format.icon : 'home'"></dynamic-icon>
++					<label class="project_tab_session_badge" v-if="project.EditSession"><i class="material-icons">group</i>{{ project.EditSession.client_count }}</label>
++					<label>{{ project.getDisplayName(false) }}<span v-if="project.getFileExtension?.()">.{{ project.getFileExtension() }}</span></label>
++					<div class="project_tab_close_button" :class="{unsaved: !project.saved}" :title="close_tab_label" @click="project.close()">
++						<i class="material-icons close_icon">clear</i>
++						<i class="material-icons unsaved_icon" v-if="!project.saved">fiber_manual_record</i>
++					</div>
++				</div>
++				<div id="new_tab_button" v-if="!new_tab.visible" @click="openNewTab()" :title="new_tab.name">
++					<i class="material-icons">add</i>
++				</div>
++			</div>
++			<div id="search_tab_button" v-if="projects.length > 1" @click="tabOverview()" :title="search_tabs_label">
++				<i class="material-icons">view_module</i>
++			</div>
++		</div>
++
++		<dialog id="action_selector"></dialog>
++
++		<div id="start_screen"></div>
++
++		<div id="work_screen" hidden>
++
++			<div id="main_toolbar">
++				<div class="toolbar_wrapper narrow tools"></div>
++
++				<div class="toolbar_wrapper narrow tool_options"></div>
++				<ul id="mode_selector" v-if="showModes()">
++					<li
++						v-for="mode in options"
++						v-if="Condition(mode.condition)"
++						v-bind:class="{selected: mode.selected}"
++						v-on:mousedown="mode.select()"
++					>
++						<dynamic-icon :icon="mode.icon"></dynamic-icon>
++						{{ mode.name }}
++					</li>
++				</ul>
++			</div>
++			
++			<div id="left_bar" class="sidebar"></div>
++
++			<div id="right_bar" class="sidebar"></div>
++
++			<div id="center">
++				<ul id="toast_notification_list"></ul>
++
++				<div id="top_slot"></div>
++				<div id="preview">
++					<div class="clamped_reference_images"></div>
++				</div>
++				<div id="bottom_slot"></div>
++
++				<div id="mobile_panel_overlay" hidden></div>
++			</div>
++			<div id="status_bar"></div>
++
++			<div id="panel_selector_bar"></div>
++
++		</div>
++	
++	</div>
++
++	<script type="module">
++		let browser_check_passed = false;
++		// Browser compatibility check
++		try {
++			eval('[1].at(0)');
++			let stylesheet = document.getElementById('setup_stylesheet');
++			if (!stylesheet || !stylesheet.sheet?.cssRules?.length) {
++				throw 'Stylesheet not loaded';
++			}
++			browser_check_passed = true;
++		} catch (err) {
++			console.error(err);
++			let error_element = document.querySelector('#loading_error_detail')
++			error_element.innerHTML = `Incompatible browser version. Please update your web browser.`;
++		}
++		if (!window.Blockbench?.setup_successful || !browser_check_passed) {
++			document.getElementById('loading_error_message').style.display = 'block'
++			if (window.require) {
++				require('@electron/remote').getCurrentWindow().webContents.openDevTools();
++			} else if (window.openDevTools) {
++				window.openDevTools();
++			}
++		} else {
++			document.getElementById('loading_error_message').innerHTML = 'No loading errors...'
++		}
++	</script>
++</body>
+ </html>
+\ No newline at end of file
+diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js/api.ts kit/blockbench-src/js/api.ts
+--- upstream/js/api.ts	2026-12-10 17:26:46.509152650 +0300
++++ kit/blockbench-src/js/api.ts	2026-12-08 12:27:21.411301740 +0300
+@@ -223,6 +223,8 @@
+ 	openLink(link: string) {
+ 		if (isApp) {
+ 			shell.openExternal(link)
++		} else if ((window as any).mcbridge) {
++			(window as any).mcbridge.openLink(String(link), {callback: () => {}});
+ 		} else {
+ 			window.open(link)
+ 		}
+diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js/file_system.ts kit/blockbench-src/js/file_system.ts
+--- upstream/js/file_system.ts	2026-12-10 17:26:46.510393857 +0300
++++ kit/blockbench-src/js/file_system.ts	2026-12-06 19:15:28.026057800 +0300
+@@ -1,4 +1,4 @@
+-import saveAs from 'file-saver'
++import saveAs, { isMCreatorBridgeAvailable, pickFilesFromMCreator } from './mcreator_bridge'
+ import StateMemory from './util/state_memory'
+ import { pathToExtension } from './util/util';
+ import { app, currentwindow, electron, fs, ipcRenderer, webUtils } from './native_apis';
+@@ -75,6 +75,11 @@
+ 	 * @returns 
+ 	 */
+ 	export function importFile(options: ImportOptions, callback?: (files: FileResult[]) => void) {
++		if (!isApp && isMCreatorBridgeAvailable()) {
++			// Embedded in MCreator: use the MCreator file chooser
++			pickFilesFromMCreator(options, (files) => readFile(files, options, callback));
++			return;
++		}
+ 		if (isApp) {
+ 			let properties = ['openFile'] as any[];
+ 			if (options.multiple) {
+diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js/formats/bbmodel.js kit/blockbench-src/js/formats/bbmodel.js
+--- upstream/js/formats/bbmodel.js	2026-12-10 17:26:46.510393862 +0300
++++ kit/blockbench-src/js/formats/bbmodel.js	2026-12-08 18:26:06.574161935 +0300
+@@ -876,11 +876,14 @@
+ 		keybind: new Keybind({key: 's', ctrl: true, alt: true}),
+ 		condition: () => Project,
+ 		click: function () {
++			window.__mcTexturesSilentUntil = Date.now() + 4000;
+ 			saveTextures(true)
+ 			if (isApp && Project.save_path) {
+ 				codec.write(codec.compile(), Project.save_path);
+ 			} else {
+-				codec.export()
++				// MCreator: plain "Save" writes into the projects folder without asking
++				window.__mcSilentSave = true;
++				try { codec.export() } finally { window.__mcSilentSave = false; }
+ 			}
+ 		}
+ 	})
+@@ -919,6 +922,7 @@
+ 		keybind: new Keybind({key: 's', ctrl: true, alt: true, shift: true}),
+ 		condition: () => Project,
+ 		click: function () {
++			window.__mcTexturesSilentUntil = Date.now() + 4000;
+ 			saveTextures(true)
+ 			codec.export()
+ 		}
+diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js/interface/setup_settings.js kit/blockbench-src/js/interface/setup_settings.js
+--- upstream/js/interface/setup_settings.js	2026-12-10 17:26:46.512338508 +0300
++++ kit/blockbench-src/js/interface/setup_settings.js	2026-12-08 18:26:06.575566259 +0300
+@@ -10,7 +10,7 @@
+ 	}
+ 	
+ 	//General
+-	new Setting('language', {value: 'en', type: 'select', requires_restart: true, options: Language.options});
++	new Setting('language', {value: 'default', type: 'select', requires_restart: true, options: Language.options});
+ 	new Setting('username', {value: '', type: 'text'});
+ 	new Setting('streamer_mode', {value: false, onChange() {
+ 		StartScreen.vue._data.redact_names = settings.streamer_mode.value;
+diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js/interface/start_screen.ts kit/blockbench-src/js/interface/start_screen.ts
+--- upstream/js/interface/start_screen.ts	2026-12-10 17:26:46.512338508 +0300
++++ kit/blockbench-src/js/interface/start_screen.ts	2026-12-08 18:26:06.576664259 +0300
+@@ -205,6 +205,7 @@
+ 		redacted: string
+ 		search_term: string
+ 		isApp: boolean,
++		mc_projects: boolean,
+ 		mobile_layout: boolean
+ 		thumbnails: Record<string, string>,
+ 		getIconNode: typeof Blockbench.getIconNode,
+@@ -231,6 +232,7 @@
+ 			redacted: tl('generic.redacted'),
+ 			search_term: '',
+ 			isApp,
++			mc_projects: false,
+ 			mobile_layout: Blockbench.isMobile,
+ 			thumbnails: {},
+ 			getIconNode: Blockbench.getIconNode,
+@@ -276,6 +278,10 @@
+ 				}
+ 			},
+ 			openProject: function(p, event) {
++				if (p.mc) {
++					(window as any).__mcOpenProject(p.path);
++					return;
++				}
+ 				Blockbench.read([p.path], {}, files => {
+ 					loadModelFile(files[0]);
+ 				})
+@@ -303,6 +309,7 @@
+ 				StateMemory.save('start_screen_list_type')
+ 			},
+ 			recentProjectContextMenu(recent_project: RecentProjectData, event) {
++				if ((recent_project as any).mc) return;
+ 				let menu = new Menu('recent_project', [
+ 					{
+ 						id: 'favorite',
+@@ -333,6 +340,7 @@
+ 				menu.show(event);
+ 			},
+ 			toggleProjectFavorite(this: StartScreenComponentData, recent_project: RecentProjectData) {
++				if ((recent_project as any).mc) return;
+ 				recent_project.favorite = !recent_project.favorite;
+ 				if (recent_project.favorite) {
+ 					recent_projects.remove(recent_project);
+@@ -550,8 +558,8 @@
+ 						</div>
+ 
+ 						<div class="start_screen_right" v-else>
+-							<h2 v-if="isApp">${tl('mode.start.recent')}</h2>
+-							<div id="start_screen_view_menu" v-if="isApp && !redact_names">
++							<h2 v-if="isApp || mc_projects">${tl('mode.start.recent')}</h2>
++							<div id="start_screen_view_menu" v-if="(isApp || mc_projects) && !redact_names">
+ 								<search-bar :hide="true" v-model="search_term"></search-bar>
+ 								<li class="tool" v-bind:class="{selected: list_type == 'grid'}" v-on:click="setListType('grid')">
+ 									<i class="material-icons">view_module</i>
+@@ -606,6 +614,11 @@
+ 	Blockbench.on('construct_format', () => {
+ 		StartScreen.vue.$forceUpdate();
+ 	})
++	;(window as any).__mcSetProjects = (list: any[], thumbnails?: Record<string, string>) => {
++		StartScreen.vue.mc_projects = true;
++		StartScreen.vue.recent = list;
++		StartScreen.vue.thumbnails = thumbnails || {};
++	};
+ 	Blockbench.on('delete_format', () => {
+ 		StartScreen.vue.$forceUpdate();
+ 	})
+@@ -689,8 +702,8 @@
+ 
+ 		new Vue({
+ 			data() {return {
+-				language: Language.code,
+-				language_original: Language.code,
++				language: settings.language.value as string,
++				language_original: settings.language.value as string,
+ 				languages: Language.options,
+ 				keymap: 'default',
+ 				keymap_changed: false,
+diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js/languages.ts kit/blockbench-src/js/languages.ts
+--- upstream/js/languages.ts	2026-12-10 17:26:46.514266490 +0300
++++ kit/blockbench-src/js/languages.ts	2026-12-09 22:01:41.941161475 +0300
+@@ -96,6 +96,7 @@
+ 	 */
+ 	code: 'en',
+ 	options: {
++		default: 'Default (MCreator language) / По умолчанию',
+ 		en: 'English',
+ 		ar: 'العربية - Arabic',
+ 		cz: 'Čeština - Czech',
+@@ -140,8 +141,13 @@
+ 	code = JSON.parse(localStorage.getItem('settings')).language.value
+ } catch (err) {}
+ 
+-if (!code) {
+-	code = navigator.language.replace(/-\w+/, '')
++if (!code || code === 'default') {
++	// "Default": the language of MCreator (stored by the MCreator integration), otherwise the browser language
++	let mc_language = '';
++	try {
++		mc_language = localStorage.getItem('mc_default_lang') || '';
++	} catch (err) {}
++	code = mc_language || 'en'
+ }
+ if (code && Language.options[code]) {
+ 	Language.code = code
+diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js/mcreator_bridge.ts kit/blockbench-src/js/mcreator_bridge.ts
+--- upstream/js/mcreator_bridge.ts	1970-01-01 03:00:00.000000000 +0300
++++ kit/blockbench-src/js/mcreator_bridge.ts	2026-12-10 22:27:02.604509874 +0300
+@@ -0,0 +1,240 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Copyright (C) 2026 4_Ilectrone_2. Developed together with Claude (Anthropic).
++// Part of BenchCreator (a modified version of Blockbench by JannisX11 and contributors).
++// MCreator integration: routes file saving and opening through the Java side
++// of the "Blockbench Embedded Editor" MCreator plugin (window.mcbridge).
++// When the bridge is not present (normal web version), the original
++// behaviour of the file-saver library is used.
++import fileSaverSaveAs from 'file-saver';
++
++declare const Blockbench: any;
++
++// Texts of the MCreator integration: English and Russian. The language follows the Blockbench interface
++// language ("Default" in the Blockbench settings = language of MCreator).
++const MC_TEXTS: Record<string, Record<string, string>> = {
++	en: {
++		saved: 'Saved: {0}',
++		saved_size: 'Saved: {0} ({1} KB)',
++		cancelled: 'Saving cancelled',
++		save_failed: 'Could not save the file: {0}',
++		open_failed: 'Could not open the file: {0}',
++		project_open_failed: 'Could not open the project: {0}',
++		unknown_error: 'unknown error'
++	},
++	ru: {
++		saved: 'Сохранено: {0}',
++		saved_size: 'Сохранено: {0} ({1} КБ)',
++		cancelled: 'Сохранение отменено',
++		save_failed: 'Не удалось сохранить файл: {0}',
++		open_failed: 'Не удалось открыть файл: {0}',
++		project_open_failed: 'Не удалось открыть проект: {0}',
++		unknown_error: 'неизвестная ошибка'
++	}
++};
++
++export function mcText(key: string, ...args: any[]): string {
++	let code = 'en';
++	try {
++		code = String((window as any).Language && (window as any).Language.code || 'en');
++	} catch (e) {}
++	const table = MC_TEXTS[code] || MC_TEXTS.en;
++	let text = table[key] || MC_TEXTS.en[key] || key;
++	args.forEach((arg, i) => {
++		text = text.split('{' + i + '}').join(String(arg));
++	});
++	return text;
++}
++Object.assign(window, {__mcT: mcText});
++
++function getBridge(): any {
++	return (window as any).mcbridge;
++}
++
++export function isMCreatorBridgeAvailable(): boolean {
++	return !!getBridge();
++}
++
++function showMessage(text: string, time = 4000) {
++	try {
++		Blockbench.showQuickMessage(text, time);
++	} catch (err) {
++		console.log(text);
++	}
++}
++
++function blobToBase64(blob: Blob): Promise<string> {
++	return new Promise((resolve, reject) => {
++		const reader = new FileReader();
++		reader.onloadend = () => {
++			const result = String(reader.result || '');
++			const index = result.indexOf(',');
++			resolve(index >= 0 ? result.substring(index + 1) : '');
++		};
++		reader.onerror = () => reject(reader.error);
++		reader.readAsDataURL(blob);
++	});
++}
++
++async function toBlob(data: Blob | string): Promise<Blob> {
++	if (data instanceof Blob) return data;
++	// data: URLs are decoded directly (no network involved)
++	const match = /^data:([^;,]*)((?:;[^;,]*)*?),(.*)$/s.exec(data);
++	if (match) {
++		const isBase64 = /;base64/i.test(match[2]);
++		const payload = match[3];
++		const bytes = isBase64 ? base64ToBytes(payload.replace(/\s/g, '')) : new TextEncoder().encode(decodeURIComponent(payload));
++		return new Blob([bytes as BlobPart], {type: match[1] || 'application/octet-stream'});
++	}
++	// blob: URL or a file served from the same origin
++	const response = await fetch(data);
++	return await response.blob();
++}
++
++function base64ToBytes(base64: string): Uint8Array {
++	const binary = atob(base64);
++	const bytes = new Uint8Array(binary.length);
++	for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
++	return bytes;
++}
++
++/**
++ * Drop-in replacement for file-saver's saveAs. Inside MCreator the file is
++ * written into the MCreator workspace instead of being downloaded.
++ */
++export default function saveAs(data: Blob | string, filename?: string, options?: any): void {
++	const bridge = getBridge();
++	if (!bridge) {
++		(fileSaverSaveAs as any)(data, filename, options);
++		return;
++	}
++	const name = filename || 'file';
++	// Must be read now: the export code resets this flag right after calling saveAs
++	const isImage = /\.(png|jpe?g|tga|bmp|gif)$/i.test(name);
++	// textures written together with "Save project" go silently into the textures folder
++	const silent = !!(window as any).__mcSilentSave ||
++		(isImage && Date.now() < ((window as any).__mcTexturesSilentUntil || 0));
++	let formatId = '';
++	try {
++		formatId = String((window as any).Format && (window as any).Format.id || '');
++	} catch (e) {}
++	toBlob(data)
++		.then(blobToBase64)
++		.then((base64) => {
++			bridge.saveFile(name, base64, formatId, silent, {
++				callback: (result: any) => {
++					if (result && result.ok) {
++						showMessage(result.size != null ? mcText('saved_size', result.path, Math.max(1, Math.round(result.size / 1024))) : mcText('saved', result.path));
++						if (/\.bbmodel$/i.test(String(result.name || ''))) {
++							saveThumbnailFor(String(result.name));
++						} else {
++							try { (window as any).__mcRefreshProjects?.(); } catch (e) {}
++						}
++					} else if (result && result.cancelled) {
++						showMessage(mcText('cancelled'));
++					} else {
++						showMessage(mcText('save_failed', (result && result.error) || mcText('unknown_error')), 7000);
++					}
++				}
++			});
++		})
++		.catch((err) => {
++			console.error(err);
++			showMessage(mcText('save_failed', err), 7000);
++		});
++}
++
++/**
++ * Shows the MCreator file chooser and returns the chosen files as browser
++ * File objects, so the regular Blockbench import code can read them.
++ */
++export function pickFilesFromMCreator(
++	options: { extensions?: string[]; title?: string; multiple?: boolean },
++	callback: (files: File[]) => void
++): void {
++	const bridge = getBridge();
++	if (!bridge) return;
++	let extensions = options.extensions || [];
++	if (extensions.some((ext) => ext.includes('/'))) {
++		extensions = ['png', 'jpg', 'jpeg', 'bmp', 'tga', 'gif'];
++	}
++	bridge.pickFile(extensions.join(','), options.title || '', options.multiple === true, {
++		callback: (result: any) => {
++			if (!result || result.cancelled || !result.files) return;
++			if (result.error) {
++				showMessage(mcText('open_failed', result.error), 7000);
++				return;
++			}
++			const files = result.files.map((file: any) => new File([base64ToBytes(file.base64) as BlobPart], file.name));
++			if (files.length) callback(files);
++		}
++	});
++}
++
++
++/**
++ * Renders a small preview picture of the current project (same idea as the desktop app uses
++ * for the "Recent" list on the start page). Returns a PNG data URL or null.
++ */
++export async function makeProjectThumbnail(): Promise<string | null> {
++	const w = window as any;
++	const W = 270, H = 150;
++	try {
++		if (!w.Project) return null;
++		if (w.Format && w.Format.image_editor && w.Texture && w.Texture.all.length) {
++			const tex = w.Texture.getDefault();
++			const canvas = document.createElement('canvas');
++			canvas.width = W; canvas.height = H;
++			const ctx = canvas.getContext('2d')!;
++			ctx.imageSmoothingEnabled = false;
++			let width = tex.width, height = tex.height;
++			if (width > W) { height /= width / W; width = W; }
++			if (height > H) { width /= height / H; height = H; }
++			if (width < W && height < H) {
++				const factor = Math.min(W / width, H / height) * 0.92;
++				height *= factor; width *= factor;
++			}
++			ctx.drawImage(tex.img, (W - width) / 2, (H - height) / 2, width, height);
++			return canvas.toDataURL();
++		}
++		if (!w.Outliner || w.Outliner.elements.length == 0 || !w.MediaPreview) return null;
++		const preview = w.MediaPreview;
++		preview.resize(W, H);
++		preview.loadAnglePreset(w.DefaultCameraPresets[0]);
++		preview.setFOV(30);
++		const box = w.Canvas.getModelBoundingBox();
++		if (box.isEmpty()) preview.controls.target.set(0, 0, 0);
++		else box.getCenter(preview.controls.target);
++		const size3 = w.Canvas.getModelSize();
++		const size = Math.max(size3[0], size3[1] * 2);
++		const dist = preview.camera.position.length();
++		preview.camera.position.multiplyScalar(size / dist * 1.2);
++		return await new Promise<string | null>((resolve) => {
++			const timer = setTimeout(() => resolve(null), 4000);
++			preview.screenshot({crop: false}, (url: string) => {
++				clearTimeout(timer);
++				resolve(url);
++			});
++		});
++	} catch (err) {
++		console.warn('Thumbnail failed', err);
++		return null;
++	}
++}
++
++/** Creates the preview for the current project and stores it next to the saved .bbmodel. */
++export function saveThumbnailFor(fileName: string) {
++	const bridge = getBridge();
++	if (!bridge) return;
++	setTimeout(() => {
++		makeProjectThumbnail().then((url) => {
++			if (!url) return;
++			const index = url.indexOf(',');
++			bridge.saveThumbnail(fileName, url.substring(index + 1), {
++				callback: () => {
++					try { (window as any).__mcRefreshProjects?.(); } catch (e) {}
++				}
++			});
++		});
++	}, 300);
++}
++Object.assign(window, {__mcSaveThumbnailFor: saveThumbnailFor});
+diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js/plugin_loader.ts kit/blockbench-src/js/plugin_loader.ts
+--- upstream/js/plugin_loader.ts	2026-12-10 17:26:46.517485857 +0300
++++ kit/blockbench-src/js/plugin_loader.ts	2026-12-08 12:27:21.413068308 +0300
+@@ -71,11 +71,13 @@
+ 			let db = await Plugins.source_cache.open().catch(() => null);
+ 			if (!db) return;
+ 			db.transaction('sources', 'readwrite').objectStore('sources').put({ id, content });
++			(window as any).__mcPersistPlugin?.(id, content);
+ 		},
+ 		async remove(id: string): Promise<void> {
+ 			let db = await Plugins.source_cache.open().catch(() => null);
+ 			if (!db) return;
+ 			db.transaction('sources', 'readwrite').objectStore('sources').delete(id);
++			(window as any).__mcPersistPlugin?.(id, null);
+ 		}
+ 	},
+ 	/**
+diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/lib/mcreator_network_guard.js kit/blockbench-src/lib/mcreator_network_guard.js
+--- upstream/lib/mcreator_network_guard.js	1970-01-01 03:00:00.000000000 +0300
++++ kit/blockbench-src/lib/mcreator_network_guard.js	2026-12-10 22:27:02.603628971 +0300
+@@ -0,0 +1,56 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Copyright (C) 2026 4_Ilectrone_2. Developed together with Claude (Anthropic).
++// Part of BenchCreator (a modified version of Blockbench by JannisX11 and contributors).
++// Network guard for the embedded (MCreator) version of Blockbench.
++// Blockbench itself works fully offline. Plugins may use the internet when the computer is online,
++// so only the statistics / telemetry requests of Blockbench are blocked here.
++(function () {
++	var BLOCKED_PREFIXES = [
++		'https://blckbn.ch/api/event',
++		'http://blckbn.ch/api/event'
++	];
++	function isBlocked(url) {
++		var text = String(url);
++		for (var i = 0; i < BLOCKED_PREFIXES.length; i++) {
++			if (text.indexOf(BLOCKED_PREFIXES[i]) === 0) return true;
++		}
++		return false;
++	}
++	var BLOCKED_URL = location.origin + '/__network_blocked__';
++
++	var originalFetch = window.fetch;
++	if (originalFetch) {
++		window.fetch = function (input, init) {
++			var url = typeof input === 'string' ? input : input && input.url;
++			if (isBlocked(url)) {
++				return Promise.reject(new TypeError('Blocked: Blockbench statistics are disabled in MCreator'));
++			}
++			return originalFetch.apply(this, arguments);
++		};
++	}
++
++	var originalOpen = XMLHttpRequest.prototype.open;
++	XMLHttpRequest.prototype.open = function (method, url) {
++		if (isBlocked(url)) {
++			arguments[1] = BLOCKED_URL;
++		}
++		return originalOpen.apply(this, arguments);
++	};
++
++	var originalBeacon = navigator.sendBeacon;
++	if (originalBeacon) {
++		navigator.sendBeacon = function (url) {
++			if (isBlocked(url)) return false;
++			return originalBeacon.apply(navigator, arguments);
++		};
++	}
++
++	// The service worker is not needed (and not available) inside MCreator
++	try {
++		if (navigator.serviceWorker) {
++			navigator.serviceWorker.register = function () {
++				return Promise.reject(new Error('Disabled'));
++			};
++		}
++	} catch (err) {}
++})();
+diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/lib/mcreator_runtime.js kit/blockbench-src/lib/mcreator_runtime.js
+--- upstream/lib/mcreator_runtime.js	1970-01-01 03:00:00.000000000 +0300
++++ kit/blockbench-src/lib/mcreator_runtime.js	2026-12-10 22:27:02.603416204 +0300
+@@ -0,0 +1,299 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Copyright (C) 2026 4_Ilectrone_2. Developed together with Claude (Anthropic).
++// Part of BenchCreator (a modified version of Blockbench by JannisX11 and contributors).
++// Runtime helpers for the MCreator (BenchCreator) version of Blockbench.
++// Loaded before the main bundle. Everything here is a no-op when window.mcbridge is missing.
++//  - keeps settings (localStorage) and installed plugin files between MCreator restarts
++//  - lists saved .bbmodel files on the start page
++//  - opens links in the system browser
++(function () {
++	var rawSet = Storage.prototype.setItem;
++	var rawRemove = Storage.prototype.removeItem;
++	var rawClear = Storage.prototype.clear;
++	var MAX_VALUE = 256 * 1024;
++	var frozen = false; // true while the page is about to be reloaded: nothing may overwrite the restored values
++	var mirrorOn = false;
++	var mirrorTimer = 0;
++
++	function bridge() {
++		return window.mcbridge;
++	}
++
++	// ---------- diagnostics: JavaScript problems are written to the MCreator log ----------
++	var logCount = 0;
++	function log(message) {
++		try {
++			if (bridge() && logCount++ < 30) bridge().log(String(message), { callback: function () {} });
++		} catch (e) {}
++	}
++	window.addEventListener('error', function (event) {
++		log('error: ' + event.message + ' @ ' + (event.filename || '') + ':' + (event.lineno || ''));
++	});
++	window.addEventListener('unhandledrejection', function (event) {
++		log('rejection: ' + (event.reason && (event.reason.stack || event.reason.message) || event.reason));
++	});
++
++	// ---------- links ----------
++	document.addEventListener('click', function (event) {
++		var node = event.target;
++		while (node && node.nodeType === 1 && node.tagName !== 'A') node = node.parentNode;
++		if (!node || node.tagName !== 'A') return;
++		var href = node.getAttribute('href') || '';
++		if (!/^https?:\/\//i.test(href)) return;
++		if (href.indexOf(location.origin) === 0) return;
++		event.preventDefault();
++		event.stopPropagation();
++		if (bridge()) bridge().openLink(href, { callback: function () {} });
++	}, true);
++
++	// ---------- persistence ----------
++	function dumpStorage() {
++		var out = {};
++		for (var i = 0; i < localStorage.length; i++) {
++			var key = localStorage.key(i);
++			var value = localStorage.getItem(key);
++			if (value != null && value.length <= MAX_VALUE) out[key] = value;
++		}
++		return JSON.stringify(out);
++	}
++	function scheduleMirror() {
++		if (!mirrorOn || !bridge()) return;
++		clearTimeout(mirrorTimer);
++		mirrorTimer = setTimeout(flushState, 400);
++	}
++	function flushState() {
++		if (!mirrorOn || !bridge()) return;
++		try {
++			var json = dumpStorage();
++			bridge().saveState(json, {
++				callback: function (result) {
++					if (!result || !result.ok) log('saveState failed (' + json.length + ' chars)');
++				}
++			});
++		} catch (e) {
++			log('saveState error: ' + e);
++		}
++	}
++	window.__mcFlushState = flushState;
++
++	Storage.prototype.setItem = function (key, value) {
++		if (frozen && this === window.localStorage) return;
++		var result = rawSet.apply(this, arguments);
++		if (this === window.localStorage) scheduleMirror();
++		return result;
++	};
++	Storage.prototype.removeItem = function (key) {
++		if (frozen && this === window.localStorage) return;
++		var result = rawRemove.apply(this, arguments);
++		if (this === window.localStorage) scheduleMirror();
++		return result;
++	};
++	Storage.prototype.clear = function () {
++		if (frozen && this === window.localStorage) return;
++		var result = rawClear.apply(this, arguments);
++		if (this === window.localStorage) scheduleMirror();
++		return result;
++	};
++	window.addEventListener('beforeunload', function () { if (!frozen) flushState(); });
++
++	window.__mcPersistPlugin = function (id, content) {
++		if (!mirrorOn || !bridge()) return;
++		try {
++			bridge().savePlugin(String(id), content == null ? '' : String(content), { callback: function () {} });
++		} catch (e) {}
++	};
++
++	function openPluginDb() {
++		return new Promise(function (resolve, reject) {
++			var request = indexedDB.open('plugin_sources', 1);
++			request.onupgradeneeded = function () {
++				request.result.createObjectStore('sources', { keyPath: 'id' });
++			};
++			request.onsuccess = function () { resolve(request.result); };
++			request.onerror = function () { reject(request.error); };
++		});
++	}
++	function restorePlugins(plugins) {
++		if (!plugins || !plugins.length) return Promise.resolve(false);
++		return openPluginDb().then(function (db) {
++			var changed = false;
++			return Promise.all(plugins.map(function (plugin) {
++				return new Promise(function (resolve) {
++					var store = db.transaction('sources', 'readwrite').objectStore('sources');
++					var get = store.get(plugin.id);
++					get.onsuccess = function () {
++						if (!get.result || get.result.content !== plugin.content) {
++							store.put({ id: plugin.id, content: plugin.content });
++							changed = true;
++						}
++						resolve();
++					};
++					get.onerror = function () { resolve(); };
++				});
++			})).then(function () { return changed; });
++		}).catch(function () { return false; });
++	}
++
++	// ---------- start page: saved projects ----------
++	function dayOfYear(date) {
++		var start = new Date(date.getFullYear(), 0, 0);
++		return Math.floor((date - start) / 86400000);
++	}
++	var lastProjects = null;
++	var lastThumbnails = {};
++	function applyProjects() {
++		if (!lastProjects) return;
++		if (window.__mcSetProjects) {
++			window.__mcSetProjects(lastProjects, lastThumbnails);
++			return;
++		}
++		// the start page is created a little later than this script
++		var tries = 0;
++		var timer = setInterval(function () {
++			tries++;
++			if (window.__mcSetProjects) {
++				clearInterval(timer);
++				window.__mcSetProjects(lastProjects, lastThumbnails);
++			} else if (tries > 120) {
++				clearInterval(timer);
++			}
++		}, 500);
++	}
++	window.__mcRefreshProjects = function () {
++		if (!bridge()) return;
++		bridge().listProjects({
++			callback: function (result) {
++				if (!result || !result.projects) return;
++				lastProjects = result.projects.map(function (project) {
++					var format = window.Formats && window.Formats[project.format];
++					return {
++						name: project.name,
++						path: project.path,
++						icon: (format && format.icon) || 'insert_drive_file',
++						day: dayOfYear(new Date(project.mtime)),
++						favorite: false,
++						mc: true
++					};
++				});
++				lastThumbnails = {};
++				result.projects.forEach(function (project) {
++					if (project.thumbnail) lastThumbnails[project.path] = project.thumbnail;
++				});
++				applyProjects();
++			}
++		});
++	};
++	window.__mcOpenProject = function (path) {
++		if (!bridge()) return;
++		bridge().readProject(path, {
++			callback: function (result) {
++				if (!result || !result.base64) {
++					if (window.Blockbench) Blockbench.showQuickMessage(window.__mcT ? window.__mcT('project_open_failed', (result && result.error) || '') : String((result && result.error) || ''), 6000);
++					return;
++				}
++				var binary = atob(result.base64);
++				var bytes = new Uint8Array(binary.length);
++				for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
++				var file = new File([bytes], result.name);
++				Blockbench.read([file], {}, function (files) {
++					window.loadModelFile(files[0]);
++					if (window.__mcSaveThumbnailFor) {
++						setTimeout(function () { window.__mcSaveThumbnailFor(result.name); }, 800);
++					}
++				});
++			}
++		});
++	};
++
++	// ---------- language "Default" = language of MCreator ----------
++	function chosenLanguage() {
++		try {
++			var settings = JSON.parse(localStorage.getItem('settings'));
++			return settings && settings.language && settings.language.value;
++		} catch (e) {
++			return '';
++		}
++	}
++	// Returns true when the page has to be reloaded to show the MCreator language
++	function applyDefaultLanguage(lang) {
++		if (!lang) return false;
++		if (localStorage.getItem('mc_default_lang') !== lang) rawSet.call(localStorage, 'mc_default_lang', lang);
++		var chosen = chosenLanguage();
++		if (chosen && chosen !== 'default') return false;
++		return !!(window.Language && window.Language.code !== lang && window.Language.options && window.Language.options[lang]);
++	}
++
++	// ---------- start ----------
++	// Runs once per page load as soon as the Java side has installed window.mcbridge.
++	window.__mcStart = function () {
++		if (window.__mcStarted || !bridge()) return;
++		window.__mcStarted = true;
++		log('BenchCreator runtime started');
++		bridge().loadState({
++			callback: function (result) {
++				var saved = {};
++				try { saved = JSON.parse((result && result.state) || '{}'); } catch (e) {}
++				var changed = false;
++				Object.keys(saved).forEach(function (key) {
++					if (localStorage.getItem(key) !== saved[key]) {
++						rawSet.call(localStorage, key, saved[key]);
++						changed = true;
++					}
++				});
++				log('restoring: ' + Object.keys(saved).length + ' settings keys, ' + ((result && result.plugins) || []).length + ' plugins');
++				restorePlugins(result && result.plugins).then(function (pluginsChanged) {
++					var languageChanged = applyDefaultLanguage(result && result.lang);
++					if ((changed || pluginsChanged || languageChanged) && window.name !== 'mc_restored') {
++						// Blockbench has already started with other settings: start it again with the restored ones.
++						// Nothing may be written to localStorage any more, otherwise the restored values could be overwritten.
++						frozen = true;
++						window.name = 'mc_restored';
++						location.reload();
++						return;
++					}
++					if (window.name === 'mc_restored') window.name = '';
++					mirrorOn = true;
++					window.__mcRefreshProjects();
++					flushState();
++				});
++			}
++		});
++	};
++
++	// ---------- commands from the Java side (reload button) ----------
++	function startCommandPolling() {
++		setInterval(function () {
++			if (!bridge()) return;
++			try {
++				bridge().pollCommand({
++					callback: function (result) {
++						var command = result && result.command;
++						if (command === 'reload') {
++							flushState();
++							setTimeout(function () { location.reload(); }, 250);
++						} else if (command === 'refresh_projects') {
++							window.__mcRefreshProjects();
++						}
++					}
++				});
++			} catch (e) {}
++		}, 500);
++	}
++
++	// The bridge is installed by MCreator after the page has loaded: wait for it.
++	var waitTries = 0;
++	var waitTimer = setInterval(function () {
++		waitTries++;
++		if (bridge()) {
++			clearInterval(waitTimer);
++			startCommandPolling();
++			try {
++				window.__mcStart();
++			} catch (e) {
++				log('start failed: ' + e);
++			}
++		} else if (waitTries > 240) {
++			clearInterval(waitTimer);
++		}
++	}, 250);
++})();
