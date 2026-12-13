@@ -1,6 +1,6 @@
 # Notice / Credits
 
-**BenchCreator** 1.20263.0, Copyright (C) 2026 4_Ilectrone_2.
+**BenchCreator** 1.20244.0, Copyright (C) 2026 4_Ilectrone_2.
 Developed together with Claude (AI assistant by Anthropic). Licensed under **GPL-3.0-or-later** (see `LICENSE`).
 
 ## Blockbench

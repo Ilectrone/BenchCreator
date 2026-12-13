@@ -3,3 +3,6 @@ dist/
 *.zip
 blockbench-src/dist/
 plugin/blockbench/
+jcef-cache/
+jcef-stage/
+pack-tmp/

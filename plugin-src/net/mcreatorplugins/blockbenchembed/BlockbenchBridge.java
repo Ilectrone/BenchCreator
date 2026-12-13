@@ -18,7 +18,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Object exposed to the Blockbench page as <code>window.mcbridge</code>.
+ * Object exposed to the Blockbench page as <code>window.mcbridge</code> (in the 2024.4 version through
+ * {@link BenchServer} and lib/mcreator_shim.js).
  * Every method that takes a {@link Consumer} is asynchronous: the result is passed to the callback.
  * Results are returned as objects (never arrays) because the MCreator bridge spreads arrays into separate arguments.
  */
@@ -35,6 +36,18 @@ public class BlockbenchBridge {
 		this.mcreator = mcreator;
 		this.dialogParent = dialogParent;
 		createFolderStructure();
+	}
+
+	/** The browser window covers MCreator, so dialogs of the plugin are brought to the front first. */
+	private void bringToFront() {
+		try {
+			Window w = SwingUtilities.getWindowAncestor(dialogParent);
+			if (w != null) {
+				w.toFront();
+				w.requestFocus();
+			}
+		} catch (Throwable ignored) {
+		}
 	}
 
 	private void createFolderStructure() {
@@ -65,6 +78,7 @@ public class BlockbenchBridge {
 				File target = new File(folder, safeName);
 
 				if (!Boolean.TRUE.equals(silent)) {
+					bringToFront();
 					JFileChooser chooser = new JFileChooser(folder);
 					chooser.setDialogTitle(Text.t("save.title", safeName));
 					chooser.setSelectedFile(target);
@@ -304,6 +318,7 @@ public class BlockbenchBridge {
 
 				File startFolder = chooseStartFolder(exts, workspaceFolder);
 
+				bringToFront();
 				JFileChooser chooser = new JFileChooser(startFolder);
 				chooser.setDialogTitle(title == null || title.isBlank() ? Text.t("open.title") : title);
 				chooser.setMultiSelectionEnabled(Boolean.TRUE.equals(multiple));

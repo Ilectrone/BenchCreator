@@ -7,7 +7,7 @@ package net.mcreatorplugins.blockbenchembed;
 public final class Version {
 
 	public static final String NAME = "BenchCreator";
-	public static final String NUMBER = "1.20263.0";
+	public static final String NUMBER = "1.20244.0";
 	public static final String TEXT = "V " + NUMBER;
 	public static final String AUTHORS = "4_Ilectrone_2 and Claude";
 

@@ -21,12 +21,10 @@ cp blockbench-src/dist/bundle.js plugin/blockbench/dist/
 cp blockbench-src/index.html blockbench-src/favicon.png blockbench-src/icon*.png plugin/blockbench/
 cp -r blockbench-src/css blockbench-src/assets blockbench-src/font blockbench-src/lib plugin/blockbench/
 
-OUT="$PWD/bcreator_v1-20263-0.zip"
+OUT="$PWD/bcreator_v1-20244-0.zip"
 rm -f "$OUT"
-if command -v zip >/dev/null 2>&1; then
-  (cd plugin && zip -r -q "$OUT" plugin.json LICENSE.txt NOTICE.txt lang net blockbench)
-else
-  python3 -c "import shutil,sys; shutil.make_archive(sys.argv[1], 'zip', 'plugin')" "${OUT%.zip}"
-fi
+echo "Downloading the built-in browser engine (Chromium)..."
+node tools/fetchjcef.js || { echo "WARNING: engine not downloaded, the plugin will open Blockbench in the web browser"; rm -rf jcef-stage; }
+node tools/pack.js "$OUT"
 echo "Готово: $OUT"
 echo "Положите этот файл в MCreator: Настройки - Плагины - Загрузить плагин из файла."

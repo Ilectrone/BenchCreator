@@ -1,6 +1,6 @@
 # Notice / Credits
 
-**BenchCreator** 1.20263.0, Copyright (C) 2026 4_Ilectrone_2.
+**BenchCreator** 1.20244.0, Copyright (C) 2026 4_Ilectrone_2.
 Developed together with Claude (AI assistant by Anthropic). Licensed under **GPL-3.0-or-later** (see `LICENSE`).
 
 ## Blockbench
@@ -32,3 +32,7 @@ comments inside the compiled `blockbench/dist/bundle.js` and in the Blockbench r
 Minecraft textures used for previews (property of Mojang / Microsoft) and splash art pictures made by members of the Blockbench
 community (property of their authors, shown on the start page of Blockbench). These files are **not** covered by the GPL
 authorship of this project. Remove them or ask the authors if you want to distribute the plugin in a different way.
+
+## JCEF / Chromium (2024.4 version only)
+
+The plugin downloads (on first use) and the build downloads JCEF (java-cef, BSD-3-Clause), JOGL and Gluegen (BSD-2-Clause) and the Chromium Embedded Framework natives (BSD-3-Clause, with the licenses of the Chromium components inside) from Maven Central (me.friwi artifacts by the jcefmaven project, Apache-2.0) and adds them to the plugin file.

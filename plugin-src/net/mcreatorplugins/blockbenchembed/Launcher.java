@@ -5,7 +5,6 @@ package net.mcreatorplugins.blockbenchembed;
 
 import net.mcreator.plugin.JavaPlugin;
 import net.mcreator.plugin.Plugin;
-import net.mcreator.plugin.events.workspace.MCreatorClosedEvent;
 import net.mcreator.plugin.events.workspace.MCreatorLoadedEvent;
 import net.mcreator.ui.MCreator;
 import net.mcreator.ui.init.L10N;
@@ -14,14 +13,12 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import javax.swing.*;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 public class Launcher extends JavaPlugin {
 
 	private static final Logger LOG = LogManager.getLogger("BlockbenchEmbed");
-
-	private final Map<MCreator, BlockbenchPanel> panels = new ConcurrentHashMap<>();
 
 	public Launcher(Plugin plugin) {
 		super(plugin);
@@ -31,16 +28,19 @@ public class Launcher extends JavaPlugin {
 			// Blockbench is only useful for Java mod projects
 			if (mcreator instanceof ModMaker modMaker) {
 				BlockbenchPanel panel = new BlockbenchPanel(mcreator);
-				panels.put(mcreator, panel);
-				modMaker.getWorkspacePanel().resourcesPan.addResourcesTab(
+				modMaker.getWorkspacePanel().resourcesPan.addResourcesTab("benchcreator",
 						L10N.t("workspace.resources.tab.blockbench"), panel);
-			}
-		}));
+				// MCreator 2024.4 has no "workspace closed" event: the window itself is watched
+				mcreator.addWindowListener(new WindowAdapter() {
+					@Override public void windowClosed(WindowEvent e) {
+						panel.dispose();
+					}
 
-		addListener(MCreatorClosedEvent.class, event -> SwingUtilities.invokeLater(() -> {
-			BlockbenchPanel panel = panels.remove(event.getMCreator());
-			if (panel != null)
-				panel.dispose();
+					@Override public void windowClosing(WindowEvent e) {
+						panel.dispose();
+					}
+				});
+			}
 		}));
 
 		LOG.info("{} {} plugin was loaded", Version.NAME, Version.TEXT);

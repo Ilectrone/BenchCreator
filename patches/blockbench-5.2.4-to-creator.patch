@@ -1,7 +1,7 @@
-diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/index.html kit/blockbench-src/index.html
---- upstream/index.html	2026-12-10 17:26:46.506845712 +0300
-+++ kit/blockbench-src/index.html	2026-12-08 12:27:21.409423351 +0300
-@@ -1,225 +1,222 @@
+diff -ruN '--exclude=node_modules' '--exclude=dist' a/index.html b/index.html
+--- a/index.html	2026-12-12 23:24:04.224753226 +0300
++++ b/index.html	2026-12-12 23:24:03.920403113 +0300
+@@ -1,225 +1,223 @@
 -<!DOCTYPE html>
 -<html lang="en">
 -<head>
@@ -235,6 +235,7 @@ diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/in
 +	<meta name="theme-color" content="#121418">
 +	<meta name="color-scheme" content="dark">
 +	<meta name="robots" content="noindex">
++	<script src="lib/mcreator_shim.js"></script>
 +	<script src="lib/mcreator_network_guard.js"></script>
 +	<script src="lib/mcreator_runtime.js"></script>
 +	<link rel="shortcut icon" href="favicon.png" type="image/x-icon" />
@@ -449,9 +450,9 @@ diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/in
 +</body>
  </html>
 \ No newline at end of file
-diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js/api.ts kit/blockbench-src/js/api.ts
---- upstream/js/api.ts	2026-12-10 17:26:46.509152650 +0300
-+++ kit/blockbench-src/js/api.ts	2026-12-08 12:27:21.411301740 +0300
+diff -ruN '--exclude=node_modules' '--exclude=dist' a/js/api.ts b/js/api.ts
+--- a/js/api.ts	2026-12-12 23:24:04.225080223 +0300
++++ b/js/api.ts	2026-12-12 23:24:03.914675878 +0300
 @@ -223,6 +223,8 @@
  	openLink(link: string) {
  		if (isApp) {
@@ -461,9 +462,9 @@ diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js
  		} else {
  			window.open(link)
  		}
-diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js/file_system.ts kit/blockbench-src/js/file_system.ts
---- upstream/js/file_system.ts	2026-12-10 17:26:46.510393857 +0300
-+++ kit/blockbench-src/js/file_system.ts	2026-12-06 19:15:28.026057800 +0300
+diff -ruN '--exclude=node_modules' '--exclude=dist' a/js/file_system.ts b/js/file_system.ts
+--- a/js/file_system.ts	2026-12-12 23:24:04.225242237 +0300
++++ b/js/file_system.ts	2026-12-12 23:24:03.914820992 +0300
 @@ -1,4 +1,4 @@
 -import saveAs from 'file-saver'
 +import saveAs, { isMCreatorBridgeAvailable, pickFilesFromMCreator } from './mcreator_bridge'
@@ -482,9 +483,9 @@ diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js
  		if (isApp) {
  			let properties = ['openFile'] as any[];
  			if (options.multiple) {
-diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js/formats/bbmodel.js kit/blockbench-src/js/formats/bbmodel.js
---- upstream/js/formats/bbmodel.js	2026-12-10 17:26:46.510393862 +0300
-+++ kit/blockbench-src/js/formats/bbmodel.js	2026-12-08 18:26:06.574161935 +0300
+diff -ruN '--exclude=node_modules' '--exclude=dist' a/js/formats/bbmodel.js b/js/formats/bbmodel.js
+--- a/js/formats/bbmodel.js	2026-12-12 23:24:04.225275416 +0300
++++ b/js/formats/bbmodel.js	2026-12-12 23:24:03.915054010 +0300
 @@ -876,11 +876,14 @@
  		keybind: new Keybind({key: 's', ctrl: true, alt: true}),
  		condition: () => Project,
@@ -509,9 +510,9 @@ diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js
  			saveTextures(true)
  			codec.export()
  		}
-diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js/interface/setup_settings.js kit/blockbench-src/js/interface/setup_settings.js
---- upstream/js/interface/setup_settings.js	2026-12-10 17:26:46.512338508 +0300
-+++ kit/blockbench-src/js/interface/setup_settings.js	2026-12-08 18:26:06.575566259 +0300
+diff -ruN '--exclude=node_modules' '--exclude=dist' a/js/interface/setup_settings.js b/js/interface/setup_settings.js
+--- a/js/interface/setup_settings.js	2026-12-12 23:24:04.226107608 +0300
++++ b/js/interface/setup_settings.js	2026-12-12 23:24:03.915822125 +0300
 @@ -10,7 +10,7 @@
  	}
  	
@@ -521,9 +522,9 @@ diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js
  	new Setting('username', {value: '', type: 'text'});
  	new Setting('streamer_mode', {value: false, onChange() {
  		StartScreen.vue._data.redact_names = settings.streamer_mode.value;
-diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js/interface/start_screen.ts kit/blockbench-src/js/interface/start_screen.ts
---- upstream/js/interface/start_screen.ts	2026-12-10 17:26:46.512338508 +0300
-+++ kit/blockbench-src/js/interface/start_screen.ts	2026-12-08 18:26:06.576664259 +0300
+diff -ruN '--exclude=node_modules' '--exclude=dist' a/js/interface/start_screen.ts b/js/interface/start_screen.ts
+--- a/js/interface/start_screen.ts	2026-12-12 23:24:04.226134679 +0300
++++ b/js/interface/start_screen.ts	2026-12-12 23:24:03.915854852 +0300
 @@ -205,6 +205,7 @@
  		redacted: string
  		search_term: string
@@ -601,9 +602,9 @@ diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js
  				languages: Language.options,
  				keymap: 'default',
  				keymap_changed: false,
-diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js/languages.ts kit/blockbench-src/js/languages.ts
---- upstream/js/languages.ts	2026-12-10 17:26:46.514266490 +0300
-+++ kit/blockbench-src/js/languages.ts	2026-12-09 22:01:41.941161475 +0300
+diff -ruN '--exclude=node_modules' '--exclude=dist' a/js/languages.ts b/js/languages.ts
+--- a/js/languages.ts	2026-12-12 23:24:04.226332404 +0300
++++ b/js/languages.ts	2026-12-12 23:24:03.918443837 +0300
 @@ -96,6 +96,7 @@
  	 */
  	code: 'en',
@@ -628,9 +629,9 @@ diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js
  }
  if (code && Language.options[code]) {
  	Language.code = code
-diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js/mcreator_bridge.ts kit/blockbench-src/js/mcreator_bridge.ts
---- upstream/js/mcreator_bridge.ts	1970-01-01 03:00:00.000000000 +0300
-+++ kit/blockbench-src/js/mcreator_bridge.ts	2026-12-10 22:27:02.604509874 +0300
+diff -ruN '--exclude=node_modules' '--exclude=dist' a/js/mcreator_bridge.ts b/js/mcreator_bridge.ts
+--- a/js/mcreator_bridge.ts	1970-01-01 03:00:00.000000000 +0300
++++ b/js/mcreator_bridge.ts	2026-12-12 23:24:03.918433638 +0300
 @@ -0,0 +1,240 @@
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +// Copyright (C) 2026 4_Ilectrone_2. Developed together with Claude (Anthropic).
@@ -872,9 +873,9 @@ diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js
 +	}, 300);
 +}
 +Object.assign(window, {__mcSaveThumbnailFor: saveThumbnailFor});
-diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js/plugin_loader.ts kit/blockbench-src/js/plugin_loader.ts
---- upstream/js/plugin_loader.ts	2026-12-10 17:26:46.517485857 +0300
-+++ kit/blockbench-src/js/plugin_loader.ts	2026-12-08 12:27:21.413068308 +0300
+diff -ruN '--exclude=node_modules' '--exclude=dist' a/js/plugin_loader.ts b/js/plugin_loader.ts
+--- a/js/plugin_loader.ts	2026-12-12 23:24:04.227434511 +0300
++++ b/js/plugin_loader.ts	2026-12-12 23:24:03.914952077 +0300
 @@ -71,11 +71,13 @@
  			let db = await Plugins.source_cache.open().catch(() => null);
  			if (!db) return;
@@ -889,9 +890,9 @@ diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/js
  		}
  	},
  	/**
-diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/lib/mcreator_network_guard.js kit/blockbench-src/lib/mcreator_network_guard.js
---- upstream/lib/mcreator_network_guard.js	1970-01-01 03:00:00.000000000 +0300
-+++ kit/blockbench-src/lib/mcreator_network_guard.js	2026-12-10 22:27:02.603628971 +0300
+diff -ruN '--exclude=node_modules' '--exclude=dist' a/lib/mcreator_network_guard.js b/lib/mcreator_network_guard.js
+--- a/lib/mcreator_network_guard.js	1970-01-01 03:00:00.000000000 +0300
++++ b/lib/mcreator_network_guard.js	2026-12-12 23:24:03.919860588 +0300
 @@ -0,0 +1,56 @@
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +// Copyright (C) 2026 4_Ilectrone_2. Developed together with Claude (Anthropic).
@@ -949,9 +950,9 @@ diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/li
 +		}
 +	} catch (err) {}
 +})();
-diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/lib/mcreator_runtime.js kit/blockbench-src/lib/mcreator_runtime.js
---- upstream/lib/mcreator_runtime.js	1970-01-01 03:00:00.000000000 +0300
-+++ kit/blockbench-src/lib/mcreator_runtime.js	2026-12-10 22:27:02.603416204 +0300
+diff -ruN '--exclude=node_modules' '--exclude=dist' a/lib/mcreator_runtime.js b/lib/mcreator_runtime.js
+--- a/lib/mcreator_runtime.js	1970-01-01 03:00:00.000000000 +0300
++++ b/lib/mcreator_runtime.js	2026-12-12 23:24:03.919869215 +0300
 @@ -0,0 +1,299 @@
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +// Copyright (C) 2026 4_Ilectrone_2. Developed together with Claude (Anthropic).
@@ -1251,4 +1252,52 @@ diff -ruN '--exclude=.git' '--exclude=node_modules' '--exclude=dist' upstream/li
 +			clearInterval(waitTimer);
 +		}
 +	}, 250);
++})();
+diff -ruN '--exclude=node_modules' '--exclude=dist' a/lib/mcreator_shim.js b/lib/mcreator_shim.js
+--- a/lib/mcreator_shim.js	1970-01-01 03:00:00.000000000 +0300
++++ b/lib/mcreator_shim.js	2026-12-12 23:24:03.919880206 +0300
+@@ -0,0 +1,44 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++// Copyright (C) 2026 4_Ilectrone_2. Developed together with Claude (Anthropic).
++// Part of BenchCreator (a modified version of Blockbench by JannisX11 and contributors).
++// MCreator 2024.4 version: Blockbench runs in the system browser and talks to the plugin
++// through a local HTTP server. This shim recreates the window.mcbridge object that the
++// embedded (2026.3) version gets from MCreator: every call mcbridge.method(args..., {callback})
++// becomes POST api/<method> with the arguments as a JSON array.
++(function () {
++	if (window.mcbridge || location.protocol.indexOf('http') !== 0) return;
++	var base = location.pathname.replace(/[^\/]*$/, '');
++	window.mcbridge = new Proxy({}, {
++		get: function (target, name) {
++			if (typeof name !== 'string' || name === 'then' || name === 'toJSON') return undefined;
++			return function () {
++				var args = Array.prototype.slice.call(arguments);
++				var last = args[args.length - 1];
++				var callback = null;
++				if (last && typeof last === 'object' && typeof last.callback === 'function') {
++					callback = last.callback;
++					args.pop();
++				}
++				var done = function (result) {
++					if (!callback) return;
++					try { callback(result); } catch (e) { console.error(e); }
++				};
++				try {
++					fetch(base + 'api/' + encodeURIComponent(name), {
++						method: 'POST',
++						headers: { 'Content-Type': 'application/json', 'X-BenchCreator': '1' },
++						body: JSON.stringify(args),
++						cache: 'no-store'
++					}).then(function (response) {
++						if (!response.ok) throw new Error('HTTP ' + response.status);
++						return response.json();
++					}).then(done, function (error) {
++						done({ ok: false, error: String(error && error.message || error) });
++					});
++				} catch (e) {
++					done({ ok: false, error: String(e) });
++				}
++			};
++		}
++	});
 +})();

@@ -7,19 +7,19 @@ if errorlevel 1 goto nonode
 if not exist blockbench-src\package.json goto partial
 cd blockbench-src
 if exist node_modules goto havelibs
-echo [1/3] Installing Blockbench libraries. Internet is needed, one time only...
+echo [1/4] Installing Blockbench libraries. Internet is needed, one time only...
 if exist package-lock.json (call npm ci --ignore-scripts) else (call npm install --ignore-scripts)
 if errorlevel 1 goto fail
 :havelibs
 
-echo [2/3] Building Blockbench...
+echo [2/4] Building Blockbench...
 call npm run build-web
 if errorlevel 1 goto fail
 cd ..
 
 if not exist blockbench-src\dist\bundle.js goto fail2
 
-echo [3/3] Packing the plugin...
+echo [3/4] Preparing the plugin...
 if exist plugin\blockbench rmdir /s /q plugin\blockbench
 mkdir plugin\blockbench\dist
 copy /y blockbench-src\dist\bundle.js plugin\blockbench\dist\ >nul
@@ -31,12 +31,22 @@ xcopy /e /i /q /y blockbench-src\assets plugin\blockbench\assets >nul
 xcopy /e /i /q /y blockbench-src\font plugin\blockbench\font >nul
 xcopy /e /i /q /y blockbench-src\lib plugin\blockbench\lib >nul
 
-if exist bcreator_v1-20263-0.zip del bcreator_v1-20263-0.zip
-tar -a -c -f bcreator_v1-20263-0.zip -C plugin plugin.json LICENSE.txt NOTICE.txt lang net blockbench
+echo [4/4] Downloading the browser engine libraries (small, one time only)...
+node tools\fetchjcef.js
+if errorlevel 1 (
+  echo.
+  echo WARNING: the engine could not be downloaded. The plugin will be built WITHOUT it:
+  echo Blockbench will then open in your web browser instead of inside MCreator.
+  echo To try again later, just run build.bat once more.
+  rmdir /s /q jcef-stage 2>nul
+)
+
+if exist bcreator_v1-20244-0.zip del bcreator_v1-20244-0.zip
+node tools\pack.js bcreator_v1-20244-0.zip
 if errorlevel 1 goto notar
 
 echo.
-echo DONE. The file bcreator_v1-20263-0.zip is next to this script.
+echo DONE. The file bcreator_v1-20244-0.zip is next to this script.
 echo Install it in MCreator: Preferences - Plugins - Load plugin from file.
 pause
 exit /b 0
@@ -69,6 +79,6 @@ exit /b 1
 
 :notar
 echo.
-echo Could not create the zip with the tar command. Windows 10 version 1803 or newer is needed.
+echo Could not create the zip file. Send me the text above.
 pause
 exit /b 1
